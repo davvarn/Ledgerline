@@ -940,7 +940,12 @@ impl KlarBudgetApp {
                         );
                         if secondary_button(ui, p, tr(lang, "btn_open_folder")).clicked() {
                             if let Some(dir) = data_path.parent() {
+                                #[cfg(target_os = "windows")]
                                 let _ = std::process::Command::new("explorer").arg(dir).spawn();
+                                #[cfg(target_os = "macos")]
+                                let _ = std::process::Command::new("open").arg(dir).spawn();
+                                #[cfg(all(unix, not(target_os = "macos")))]
+                                let _ = std::process::Command::new("xdg-open").arg(dir).spawn();
                             }
                         }
                     });
