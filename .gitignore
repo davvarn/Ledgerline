@@ -1,0 +1,32 @@
+# Rust build artifacts
+/target/
+
+# Local user budget data & backups (NEVER commit personal financial data)
+ledgerline_data.json
+klarbudget_data.json
+*_data.json
+*.ledgerline.json
+*.klarbudget.json
+
+# Bank statements & exported reports
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.ods
+*.pdf
+
+# Machine-specific Cargo / toolchain overrides
+.cargo/config.toml
+rust-toolchain.toml
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
