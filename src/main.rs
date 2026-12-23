@@ -45,12 +45,21 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
 
+    let capture_dir = std::env::args()
+        .skip_while(|a| a != "--capture-screenshots")
+        .nth(1)
+        .map(std::path::PathBuf::from);
+
     eframe::run_native(
         "Ledgerline",
         options,
-        Box::new(|cc| {
+        Box::new(move |cc| {
             app::configure_nordic_style(&cc.egui_ctx);
-            Ok(Box::new(app::KlarBudgetApp::new()))
+            let mut application = app::KlarBudgetApp::new();
+            if let Some(dir) = capture_dir {
+                application.enable_screenshot_capture(dir);
+            }
+            Ok(Box::new(application))
         }),
     )
 }

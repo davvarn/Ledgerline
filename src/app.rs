@@ -125,6 +125,12 @@ pub struct KlarBudgetApp {
     pub(crate) confirm_reset: bool,
 
     status_msg: Option<(String, bool, f64)>,
+
+    // Optional automated screenshot capture mode (--capture-screenshots <dir>)
+    capture_dir: Option<PathBuf>,
+    capture_step: usize,
+    capture_wait_frames: u32,
+    capture_requested: bool,
 }
 
 pub fn configure_nordic_style(ctx: &egui::Context) {
@@ -261,9 +267,21 @@ impl KlarBudgetApp {
             goal_modal: None,
             confirm_reset: false,
             status_msg: None,
+            capture_dir: None,
+            capture_step: 0,
+            capture_wait_frames: 0,
+            capture_requested: false,
         };
         app.sync_suggestion_drafts();
         app
+    }
+
+    pub fn enable_screenshot_capture(&mut self, dir: PathBuf) {
+        self.capture_dir = Some(dir);
+        self.capture_step = 0;
+        self.capture_wait_frames = 45; // allow animations to finish smoothly
+        self.capture_requested = false;
+        self.active_tab = Tab::Overview;
     }
 
     pub(crate) fn lang(&self) -> Lang {
@@ -661,6 +679,63 @@ impl eframe::App for KlarBudgetApp {
         let p = self.palette();
         let lang = self.lang();
         ctx.set_pixels_per_point(if self.large_text { 1.18 } else { 1.0 });
+
+        // Handle automated window-only GPU screenshot capture when --capture-screenshots is used
+        if let Some(out_dir) = self.capture_dir.clone() {
+            let captured_img = ctx.input(|i| {
+                i.raw.events.iter().find_map(|ev| {
+                    if let egui::Event::Screenshot { image, .. } = ev {
+                        Some(image.clone())
+                    } else {
+                        None
+                    }
+                })
+            });
+
+            if let Some(img) = captured_img {
+                let filename = match self.capture_step {
+                    0 => "overview.png",
+                    1 => "forecast.png",
+                    2 => "settings.png",
+                    _ => "extra.png",
+                };
+                let _ = fs::create_dir_all(&out_dir);
+                let out_path = out_dir.join(filename);
+                let rgba: Vec<u8> = img
+                    .pixels
+                    .iter()
+                    .flat_map(|c| [c.r(), c.g(), c.b(), c.a()])
+                    .collect();
+                if let Some(buf) =
+                    image::RgbaImage::from_raw(img.size[0] as u32, img.size[1] as u32, rgba)
+                {
+                    let _ = buf.save(&out_path);
+                }
+                self.capture_step += 1;
+                self.capture_requested = false;
+                self.capture_wait_frames = 40;
+                match self.capture_step {
+                    1 => self.active_tab = Tab::Forecast,
+                    2 => self.active_tab = Tab::Settings,
+                    _ => {
+                        self.capture_dir = None;
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                    }
+                }
+            } else if !self.capture_requested {
+                if self.capture_wait_frames > 0 {
+                    self.capture_wait_frames -= 1;
+                    ctx.request_repaint();
+                } else {
+                    self.capture_requested = true;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(
+                        egui::UserData::default(),
+                    ));
+                }
+            } else {
+                ctx.request_repaint();
+            }
+        }
 
         // OS Drag-and-drop
         let dropped: Vec<PathBuf> = ctx.input(|i| {

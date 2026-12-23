@@ -20,6 +20,14 @@
 
 Ledgerline is a lightweight native desktop application (`eframe`/`egui`) designed to be effortless for both younger and older users—with **zero cloud accounts, zero subscriptions, and zero telemetry**. Everything is stored locally on your own computer.
 
+## Screenshots
+
+### Overview & 50 / 30 / 20 Budgeting
+![Ledgerline Overview](assets/screenshots/overview.png)
+
+### Forecast, What-If Simulator & Net Worth
+![Ledgerline Forecast & Net Worth](assets/screenshots/forecast.png)
+
 ## Features
 
 - **Multi-Format Statement Import:** Drag-and-drop or browse **CSV, TSV, Excel (`.xlsx`, `.xls`, `.ods`), and PDF** bank statements with automatic delimiter, encoding, date, and amount detection.
