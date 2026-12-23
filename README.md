@@ -9,6 +9,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/davvarn/Ledgerline/releases/latest">
+    <img src="https://img.shields.io/badge/Download-Windows%20(.exe)-186A52?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" />
+  </a>
   <a href="https://ko-fi.com/davvarn">
     <img src="https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support on Ko-fi" />
   </a>
