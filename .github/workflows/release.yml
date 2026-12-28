@@ -22,7 +22,7 @@ jobs:
             asset: ledgerline-windows-x64.exe
             archive: false
           - label: macOS Apple Silicon
-            os: macos-14
+            os: macos-15
             asset: ledgerline-macos-arm64.tar.gz
             archive: true
           - label: Linux x64
